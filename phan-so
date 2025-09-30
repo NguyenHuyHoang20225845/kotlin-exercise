@@ -1,0 +1,125 @@
+import kotlin.math.abs
+
+class PhanSo(var tu: Int, var mau: Int) {
+
+    // Nhap tu so, mau so tu ban phim
+    fun nhap() {
+        while (true) {
+            try {
+                print("Nhap tu so: ")
+                tu = readln().toInt()
+                print("Nhap mau so: ")
+                mau = readln().toInt()
+
+                if (mau == 0) {
+                    println("Mau bang khong, nhap lai")
+                    continue
+                }
+                break
+            } catch (e: NumberFormatException) {
+                println("Vui long nhap so nguyen hop le")
+            }
+        }
+    }
+
+    // In phan so
+    fun xuat() {
+        println("$tu/$mau")
+    }
+
+    // Toi gian phan so
+    fun toiGian() {
+        val ucln = gcd(abs(tu), abs(mau)) // Gcd de tim uoc chung lon nhat
+        tu /= ucln // Lay tu chia cho ucln
+        mau /= ucln  // Lay mau chia cho ucln
+        if (mau < 0) { // Neu mau < 0 cho dau am len tu so
+            tu = -tu
+            mau = -mau
+        }
+    }
+
+    // So sanh phan so
+    fun soSanh(ps: PhanSo): Int {
+        val a = this.tu * ps.mau // Quy dong mau so cua a
+        val b = ps.tu * this.mau // Quy dong mau so cua b
+        return when { // So sanh tu so cua a va b
+            a < b -> -1
+            a > b -> 1
+            else -> 0
+        }
+    }
+
+    // Cong voi phan so khac
+    fun cong(ps: PhanSo): PhanSo {
+        val tuMoi = this.tu * ps.mau + ps.tu * this.mau // Cong tu so sau khi quy dong mau so
+        val mauMoi = this.mau * ps.mau // Quy dong mau so
+        val kq = PhanSo(tuMoi, mauMoi) // Gan kq la mot phan so moi
+        kq.toiGian() // Toi gian ket qua neu co the
+        return kq
+    }
+
+    companion object {
+        // Ham tinh ucln
+        fun gcd(a: Int, b: Int): Int {
+            return if (b == 0) a else gcd(b, a % b)
+        }
+    }
+}
+
+fun main() {
+    var n: Int
+
+    // Nhap so luong phan so > 0
+    while (true) {
+        try {
+            print("Nhap so luong phan so: ")
+            n = readln().toInt()
+            if (n <= 0) {
+                println("So luong phan so phai lon hon 0, vui long nhap lai")
+                continue
+            }
+            break
+        } catch (e: NumberFormatException) {
+            println("Vui long nhap so nguyen hop le")
+        }
+    }
+
+    val arr = Array(n) { PhanSo(0, 1) }
+
+    // Nhap mang phan so
+    for (i in arr.indices) {
+        println("\nNhap phan so thu ${i + 1}:")
+        arr[i].nhap()
+    }
+
+    println("\nMang phan so vua nhap:")
+    arr.forEach { it.xuat() }
+
+    println("\nMang phan so sau khi toi gian:")
+    arr.forEach {
+        it.toiGian()
+        it.xuat()
+    }
+
+    var tong = PhanSo(0, 1)
+    for (ps in arr) {
+        tong = tong.cong(ps)
+    }
+    println("\nTong cac phan so = ")
+    tong.xuat()
+
+    // Tim phan so lon nhat
+    var maxPs = arr[0]
+    for (ps in arr) {
+        if (ps.soSanh(maxPs) > 0) {
+            maxPs = ps
+        }
+    }
+    println("\nPhan so lon nhat: ")
+    maxPs.xuat()
+
+    // Sap xep giam dan
+    arr.sortWith { a, b -> b.soSanh(a) }
+    println("\nMang phan so giam dan:")
+    arr.forEach { it.xuat() }
+}
